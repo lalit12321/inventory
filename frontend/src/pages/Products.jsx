@@ -25,6 +25,7 @@ export default function Products() {
   const [toDelete, setToDelete] = useState(null);
   const tbody = useRef(null);
   const searchRef = useRef(null);
+  const didAnimateRows = useRef(false);
 
   const load = () =>
     Api.list().then(setItems).catch((e) => toast.error(apiError(e))).finally(() => setLoading(false));
@@ -32,7 +33,8 @@ export default function Products() {
   useEffect(() => { load(); }, []);
 
   useEffect(() => {
-    if (!loading && tbody.current) {
+    if (!loading && tbody.current && !didAnimateRows.current) {
+      didAnimateRows.current = true;
       gsap.fromTo(
         tbody.current.querySelectorAll("tr"),
         { y: 12, opacity: 0 },

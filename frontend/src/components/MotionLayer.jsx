@@ -30,8 +30,6 @@ export default function MotionLayer() {
     if (reduceMotion) return undefined;
 
     const cleanups = new WeakMap();
-    const revealed = new WeakSet();
-
     const bind = (el) => {
       if (cleanups.has(el)) return;
       const enter = () => {
@@ -72,8 +70,8 @@ export default function MotionLayer() {
     const bindAll = () => Array.from(document.querySelectorAll(hoverSelector)).forEach(bind);
     const revealAll = () => {
       Array.from(document.querySelectorAll(revealSelector)).forEach((el, index) => {
-        if (revealed.has(el)) return;
-        revealed.add(el);
+        if (el.dataset.revealed === "true") return;
+        el.dataset.revealed = "true";
 
         gsap.fromTo(
           el,
