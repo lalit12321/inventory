@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Plus, ShoppingCart, X, ChevronDown } from "lucide-react";
-import { gsap } from "gsap";
 import {
   Orders as Api, Products as ProductsApi, Customers as CustomersApi, apiError,
 } from "../api/client";
@@ -21,7 +20,6 @@ export default function Orders() {
   const [busy, setBusy] = useState(false);
   const [customerId, setCustomerId] = useState("");
   const [lines, setLines] = useState([{ product_id: "", quantity: 1 }]);
-  const tbody = useRef(null);
 
   const load = () =>
     Promise.all([Api.list(), ProductsApi.list(), CustomersApi.list()])
@@ -29,16 +27,6 @@ export default function Orders() {
       .catch((e) => toast.error(apiError(e)))
       .finally(() => setLoading(false));
   useEffect(() => { load(); }, []);
-
-  useEffect(() => {
-    if (!loading && tbody.current) {
-      gsap.fromTo(
-        tbody.current.querySelectorAll("tr"),
-        { y: 12, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.4, stagger: 0.04, ease: "power2.out" }
-      );
-    }
-  }, [loading, orders]);
 
   const productMap = useMemo(() => Object.fromEntries(products.map((p) => [String(p.id), p])), [products]);
   const customerMap = useMemo(() => Object.fromEntries(customers.map((c) => [String(c.id), c])), [customers]);
@@ -132,7 +120,7 @@ export default function Orders() {
               <thead>
                 <tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Date</th></tr>
               </thead>
-              <tbody ref={tbody}>
+              <tbody>
                 {orders.map((o) => (
                   <tr key={o.id}>
                     <td className="cell-strong mono">#{o.id}</td>
