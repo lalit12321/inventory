@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { Plus, Search, Pencil, Trash2, UserPlus, Mail, Phone } from "lucide-react";
-import { gsap } from "gsap";
 import { Customers as Api, apiError } from "../api/client";
 import { useToast } from "../components/Toast.jsx";
 import Modal from "../components/Modal.jsx";
@@ -20,24 +19,11 @@ export default function Customers() {
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
   const [toDelete, setToDelete] = useState(null);
-  const tbody = useRef(null);
   const searchRef = useRef(null);
-  const didAnimateRows = useRef(false);
 
   const load = () =>
     Api.list().then(setItems).catch((e) => toast.error(apiError(e))).finally(() => setLoading(false));
   useEffect(() => { load(); }, []);
-
-  useEffect(() => {
-    if (!loading && tbody.current && !didAnimateRows.current) {
-      didAnimateRows.current = true;
-      gsap.fromTo(
-        tbody.current.querySelectorAll("tr"),
-        { y: 12, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.4, stagger: 0.04, ease: "power2.out" }
-      );
-    }
-  }, [loading, items]);
 
   const filtered = items.filter(
     (c) => c.name.toLowerCase().includes(q.toLowerCase()) || c.email.toLowerCase().includes(q.toLowerCase())
@@ -124,7 +110,7 @@ export default function Customers() {
               <thead>
                 <tr><th>Customer</th><th>Email</th><th>Phone</th><th></th></tr>
               </thead>
-              <tbody ref={tbody}>
+              <tbody>
                 {filtered.map((c) => (
                   <tr key={c.id}>
                     <td>

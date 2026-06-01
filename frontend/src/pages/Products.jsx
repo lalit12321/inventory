@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { Plus, Search, Pencil, Trash2, Package } from "lucide-react";
-import { gsap } from "gsap";
 import { Products as Api, apiError } from "../api/client";
 import { useToast } from "../components/Toast.jsx";
 import Modal from "../components/Modal.jsx";
@@ -23,25 +22,12 @@ export default function Products() {
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
   const [toDelete, setToDelete] = useState(null);
-  const tbody = useRef(null);
   const searchRef = useRef(null);
-  const didAnimateRows = useRef(false);
 
   const load = () =>
     Api.list().then(setItems).catch((e) => toast.error(apiError(e))).finally(() => setLoading(false));
 
   useEffect(() => { load(); }, []);
-
-  useEffect(() => {
-    if (!loading && tbody.current && !didAnimateRows.current) {
-      didAnimateRows.current = true;
-      gsap.fromTo(
-        tbody.current.querySelectorAll("tr"),
-        { y: 12, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.4, stagger: 0.04, ease: "power2.out" }
-      );
-    }
-  }, [loading, items]);
 
   const filtered = items.filter(
     (p) => p.name.toLowerCase().includes(q.toLowerCase()) || p.sku.toLowerCase().includes(q.toLowerCase())
@@ -141,7 +127,7 @@ export default function Products() {
                   <th>Product</th><th>SKU</th><th>Price</th><th>Stock</th><th>Status</th><th></th>
                 </tr>
               </thead>
-              <tbody ref={tbody}>
+              <tbody>
                 {filtered.map((p) => {
                   const [cls, label] = stockBadge(p.stock);
                   return (
